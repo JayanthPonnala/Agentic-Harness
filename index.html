@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Agentic Harness – AI Document Assistant</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Mobile Sidebar Backdrop -->
+    <div id="backdrop" class="backdrop" aria-hidden="true"></div>
+
+    <!-- Left Sidebar -->
+    <aside id="sidebar" class="sidebar" aria-label="Primary navigation">
+      <div class="sidebar-header">
+        <div class="brand">
+          <div class="brand-logo" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+              <path
+                d="M12 2L4 6.5V17.5L12 22L20 17.5V6.5L12 2Z"
+                stroke="currentColor"
+                stroke-width="1.8"
+                stroke-linejoin="round"
+              />
+              <path
+                d="M12 22V12M12 12L20 6.5M12 12L4 6.5"
+                stroke="currentColor"
+                stroke-width="1.8"
+                stroke-linejoin="round"
+              />
+              <circle cx="12" cy="12" r="2.2" fill="#60A5FA" />
+            </svg>
+          </div>
+          <div class="brand-text">
+            <span class="brand-name">Agentic Harness</span>
+            <span class="brand-subtitle">AI Document Assistant</span>
+          </div>
+        </div>
+        <button
+          id="closeSidebarBtn"
+          class="icon-btn sidebar-close-btn"
+          type="button"
+          aria-label="Close sidebar"
+        >
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M18 6L6 18M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="sidebar-action">
+        <button id="newChatBtn" class="new-chat-btn" type="button">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M12 5v14M5 12h14" />
+          </svg>
+          <span>New Chat</span>
+        </button>
+      </div>
+
+      <div class="sidebar-scroll">
+        <section class="sidebar-section">
+          <h2 class="sidebar-heading">Chat History</h2>
+          <ul id="chatHistoryList" class="nav-list" role="list"></ul>
+        </section>
+
+        <section class="sidebar-section">
+          <div class="sidebar-heading-row">
+            <h2 class="sidebar-heading">Documents</h2>
+            <span id="sidebarDocCount" class="sidebar-badge">0</span>
+          </div>
+          <ul id="sidebarDocList" class="nav-list" role="list"></ul>
+        </section>
+      </div>
+
+      <div class="sidebar-footer">
+        <div class="workspace-pill">
+          <span class="status-dot"></span>
+          <span>Workspace Ready</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Center Main Workspace -->
+    <div class="workspace">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button
+            id="openSidebarBtn"
+            class="icon-btn mobile-only"
+            type="button"
+            aria-label="Open navigation sidebar"
+          >
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M4 6h16M4 12h16M4 18h16" />
+            </svg>
+          </button>
+          <div class="topbar-title-group">
+            <h1 id="activeChatTitle" class="topbar-title">Q3 Financial &amp; Security Overview</h1>
+            <span class="topbar-meta" id="topbarContextMeta">3 PDFs active</span>
+          </div>
+        </div>
+
+        <div class="topbar-right">
+          <button
+            id="toggleDocsPanelBtn"
+            class="docs-toggle-btn"
+            type="button"
+            aria-expanded="true"
+            aria-controls="documentPanel"
+          >
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+              <polyline points="14 2 14 8 20 8" />
+            </svg>
+            <span>Documents</span>
+            <span id="topbarDocBadge" class="badge-pill">3</span>
+          </button>
+        </div>
+      </header>
+
+      <div class="workspace-body">
+        <!-- Main Dashboard & Chat Column -->
+        <main class="main-column">
+          <div id="chatScrollArea" class="chat-scroll">
+            <div class="content-container">
+              <!-- Welcome & Drag-and-Drop Dashboard -->
+              <section class="dashboard-hero" aria-label="Dashboard overview and PDF upload">
+                <div class="hero-copy">
+                  <span class="eyebrow">Multi-Document Workspace</span>
+                  <h2 class="welcome-title">Your documents. One intelligent assistant.</h2>
+                  <p class="welcome-subtitle">
+                    Upload PDFs, organize your research context, and ask grounded questions with clear page references.
+                  </p>
+                </div>
+
+                <!-- Drag-and-Drop PDF Upload Card -->
+                <div
+                  id="uploadDropzone"
+                  class="upload-dropzone"
+                  role="button"
+                  tabindex="0"
+                  aria-label="Upload PDF documents by dragging and dropping or clicking to browse"
+                >
+                  <input
+                    id="pdfFileInput"
+                    type="file"
+                    accept=".pdf,application/pdf"
+                    multiple
+                    hidden
+                  />
+                  <div class="upload-icon-wrap" aria-hidden="true">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                      <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                      <polyline points="17 8 12 3 7 8" />
+                      <line x1="12" y1="3" x2="12" y2="15" />
+                    </svg>
+                  </div>
+                  <div class="upload-text">
+                    <p class="upload-primary">
+                      Drop PDF files here, or <span class="upload-link">browse files</span>
+                    </p>
+                    <p class="upload-secondary">
+                      Supports multiple PDF documents for side-by-side Q&amp;A
+                    </p>
+                  </div>
+                </div>
+
+                <div id="uploadNotice" class="upload-notice" hidden></div>
+
+                <!-- Starter Prompts -->
+                <div class="prompt-chips" aria-label="Suggested prompts">
+                  <button class="prompt-chip" type="button" data-prompt="Summarize the key revenue drivers and risks in Q3_Earnings_Report.pdf.">
+                    Summarize Q3 revenue &amp; risks
+                  </button>
+                  <button class="prompt-chip" type="button" data-prompt="What authentication controls are recommended in Security_Architecture_v2.pdf?">
+                    Review authentication controls
+                  </button>
+                  <button class="prompt-chip" type="button" data-prompt="Compare timeline milestones across the uploaded documents.">
+                    Compare timeline milestones
+                  </button>
+                </div>
+              </section>
+
+              <!-- Chat Messages Area -->
+              <section id="chatMessages" class="chat-messages" aria-live="polite" aria-label="Conversation">
+              </section>
+            </div>
+          </div>
+
+          <!-- Bottom Chat Input Bar -->
+          <footer class="composer-shell">
+            <div class="content-container">
+              <form id="chatForm" class="composer-card">
+                <button
+                  id="composerAttachBtn"
+                  class="composer-attach-btn"
+                  type="button"
+                  title="Upload PDF"
+                  aria-label="Attach PDF files"
+                >
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48" />
+                  </svg>
+                </button>
+                <textarea
+                  id="messageInput"
+                  class="composer-input"
+                  rows="1"
+                  placeholder="Ask a question about your uploaded PDFs..."
+                  aria-label="Message input"
+                ></textarea>
+                <button id="sendBtn" class="send-btn" type="submit" disabled>
+                  <span>Send</span>
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                    <line x1="22" y1="2" x2="11" y2="13" />
+                    <polygon points="22 2 15 22 11 13 2 9 22 2" />
+                  </svg>
+                </button>
+              </form>
+              <p class="composer-hint">
+                Press <kbd>Enter</kbd> to send, <kbd>Shift</kbd> + <kbd>Enter</kbd> for a new line.
+              </p>
+            </div>
+          </footer>
+        </main>
+
+        <!-- Right Document Panel -->
+        <aside id="documentPanel" class="document-panel" aria-label="Uploaded documents panel">
+          <div class="panel-header">
+            <div>
+              <h2 class="panel-title">Uploaded PDFs</h2>
+              <p id="panelSubtitle" class="panel-subtitle">3 documents loaded</p>
+            </div>
+            <div class="panel-actions">
+              <button id="panelAddPdfBtn" class="panel-add-btn" type="button">
+                + Add PDF
+              </button>
+              <button
+                id="closeDocsPanelBtn"
+                class="icon-btn panel-close-btn"
+                type="button"
+                aria-label="Close documents panel"
+              >
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M18 6L6 18M6 6l12 12" />
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <div id="documentList" class="document-list"></div>
+
+          <div class="panel-footer">
+            <p class="panel-tip">
+              Click a document to focus or unfocus it in your active workspace.
+            </p>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

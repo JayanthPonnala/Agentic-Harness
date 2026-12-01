@@ -1,26 +1,2 @@
-# Dependencies
-node_modules/
-__pycache__/
-*.py[cod]
-.venv/
-venv/
-
-# Next.js
-frontend/.next/
-frontend/out/
-frontend/next-env.d.ts
-*.tsbuildinfo
-
-# Environment files
-.env
-.env.local
-backend/.env
-ai-service/.env
-frontend/.env
-frontend/.env.local
-
-# OS & Logs
 .DS_Store
 Thumbs.db
-*.log
-
